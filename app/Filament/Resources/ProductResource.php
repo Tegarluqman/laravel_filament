@@ -12,8 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
-use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
+use Spatie\FilamentMediaLibrary\Forms\Components\SpatieMediaLibraryFileUpload;
 
 class ProductResource extends Resource
 {
@@ -27,24 +26,38 @@ class ProductResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('product_name')
                     ->required()
-                    ->maxLength(100),
+                    ->maxLength(255),
                 Forms\Components\TextInput::make('product_code')
                     ->required()
-                    ->maxLength(10),
+                    ->maxLength(100),
                 Forms\Components\TextInput::make('price')
                     ->required()
                     ->numeric()
                     ->prefix('Rp'),
                 Forms\Components\DatePicker::make('tanggal_masuk')
-                    ->label("Produk Date")
+                    ->label("Product Date")
                     ->required(),
                 Forms\Components\TextInput::make('quantity')
                     ->required()
                     ->numeric(),
+                Forms\Components\Select::make('categories')
+                    ->relationship('categories', 'category_name')
+                    ->multiple()
+                    ->preload(),
+                Forms\Components\Textarea::make('product_description_short')
+                    ->label('Short Description')
+                    ->required()
+                    ->maxLength(65535),
                 Forms\Components\SpatieMediaLibraryFileUpload::make('product_image')
                     ->collection('products_image')
                     ->image()
                     ->required(),
+                Forms\Components\RichEditor::make('product_description_long')
+                    ->label('Long Description')
+                    ->nullable()
+                    ->required()
+                    ->columnSpanFull(),
+                
             ]);
     }
 
@@ -59,7 +72,7 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('product_code')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('price')
-                    ->money()
+                    ->prefix('Rp. ')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('tanggal_masuk')
                     ->date()
@@ -67,6 +80,9 @@ class ProductResource extends Resource
                 Tables\Columns\TextColumn::make('quantity')
                     ->numeric()
                     ->sortable(),
+                Tables\Columns\TextColumn::make('categories.category_name')
+                    ->badge()
+                    ->color('success'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

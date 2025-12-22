@@ -44,6 +44,9 @@ class ProductResource extends Resource
                     ->relationship('categories', 'category_name')
                     ->multiple()
                     ->preload(),
+                Forms\Components\Select::make('tags')
+                    ->relationship('tags', 'tags_name')
+                    ->preload(),
                 Forms\Components\Textarea::make('product_description_short')
                     ->label('Short Description')
                     ->required()
@@ -81,6 +84,9 @@ class ProductResource extends Resource
                     ->numeric()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('categories.category_name')
+                    ->badge()
+                    ->color('success'),
+                Tables\Columns\TextColumn::make('tags.tags_name')
                     ->badge()
                     ->color('success'),
                 Tables\Columns\TextColumn::make('created_at')
